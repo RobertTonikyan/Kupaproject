@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+@theme {
+  /* brand */
+  --color-brand: #f59e0b;
+  --color-brand-accent: #e87a24;
+  --color-brand-deep: #d9531e;
+
+  /* backgrounds and borders */
+  --color-bg: #0a0a0c;
+  --color-surface: #161618;
+  --color-surface-2: #1f1f22;
+  --color-line: #262629;
+
+  /* text */
+  --color-ink: #ffffff;
+  --color-muted: #8e8e93;
+
+  /* status */
+  --color-positive: #34d399;
+  --color-negative: #f87171;
+
+  /* expense categories */
+  --color-cat-rent: #8b5cf6;
+  --color-cat-bills: #a78bfa;
+  --color-cat-groceries: #38bdf8;
+  --color-cat-other: #6b7280;
+
+  /* radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* fonts */
+  --font-sans: var(--font-heebo), var(--font-inter), sans-serif;
+  --font-display: var(--font-inter), var(--font-heebo), sans-serif;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+
+.bg-hero {
+  background:
+    radial-gradient(circle at 100% 100%, #e87a24 0%, transparent 60%),
+    radial-gradient(circle at 85% 20%, #d9531e 0%, transparent 55%),
+    linear-gradient(135deg, #181412 30%, #3a1d0e 100%);
+}
+
+.hero-silk {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #181412;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.45);
+}
+
+.silk-pull {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  translate: var(--pull-x, 0%) var(--pull-y, 0%);
+  transition: translate 0.9s ease-out;
+}
+
+/* drawn small and scaled up, so the blur stays cheap */
+.silk {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(45%, 45vh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  scale: 4;
+  filter: blur(8px);
+  will-change: transform;
+}
+
+.silk-back {
+  background: conic-gradient(
+    #181412,
+    #d9531e,
+    #181412 24%,
+    #7a2c10 38%,
+    #e87a24 50%,
+    #181412 66%,
+    #b9440f 82%,
+    #181412
+  );
+  animation: silk-turn 26s linear infinite;
+}
+
+.silk-front {
+  background: conic-gradient(
+    from 90deg,
+    #000 20%,
+    #f59e0b 30%,
+    #000 42%,
+    #000 70%,
+    #d9531e 80%,
+    #000
+  );
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  animation: silk-turn 40s linear infinite reverse;
+}
+
+.silk-light {
+  position: absolute;
+  top: -240px;
+  left: -240px;
+  z-index: -1;
+  width: 480px;
+  height: 480px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffb347 0%, transparent 68%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  translate: var(--light-x, 50%) var(--light-y, 50%);
+  transition:
+    translate 0.35s ease-out,
+    opacity 0.6s;
+}
+
+@media (hover: hover) {
+  .hero-silk:hover .silk-light {
+    opacity: 0.6;
+  }
+}
+
+@keyframes silk-turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .silk {
+    animation: none;
+  }
+
+  .silk-pull {
+    translate: none;
+  }
+
+  .silk-light {
+    display: none;
+  }
+}
