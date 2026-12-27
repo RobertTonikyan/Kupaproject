@@ -26,7 +26,7 @@ export const config = {
     nodeEnv: env.NODE_ENV,
     isProduction: env.NODE_ENV === "production",
     port: env.PORT,
-    mongodUri: env.MONGODB_URI,
+    mongodbUri: env.MONGODB_URI,
     jwtSecret: env.JWT_SECRET,
     jwtExpiresInDays: env.JWT_EXPIRES_IN_DAYS,
     corsOrigin: env.CORS_ORIGIN.split(",").map((origin) => origin.trim()),
