@@ -1,13 +1,18 @@
-import express from "express";
+import { error } from "node:console";
+import { createApp } from "./app";
 import { config } from "./config";
+import { connectDB } from "./db";
 
-const app = express();
-const PORT = 4000;
+async function startServer() {
+    await connectDB();
 
-app.get("/", (req, res) => {
-    res.json({message: "Kupa server is running"});
+    const app = createApp();
+    app.listen(config.port, () => {
+        console.log(`Server listening on http://localhost:${config.port}`);
+    });
+}
+
+startServer().catch((error) => {
+    console.error("Failed to start server:", error);
+    process.exit(1);
 });
-
-app.listen(config.port, () => {
-    console.log(`Server listening on http://localhost:${config.port}`);
-})
