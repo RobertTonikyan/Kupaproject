@@ -1,12 +1,47 @@
+import { randomUUID } from "node:crypto";
+import cors from "cors";
 import express from "express";
+import helmet from "helmet";
+import { pinoHttp } from "pino-http";
+import { config } from "./config";
+import { errorHandler } from "./middleware/errorHandler";
+import { notFound } from "./middleware/notFound";
 import healthRoutes from "./routes/health.routes";
 
 export function createApp() {
-    const app = express();
+  const app = express();
 
-    app.use(express.json());
+  app.set("trust proxy", 1);
 
-    app.use("/api/health", healthRoutes);
+  app.use(helmet());
+  app.use(
+    cors({
+      origin: config.corsOrigin,
+      credentials: true,
+    })
+  );
+  app.use(express.json({ limit: "100kb" }));
 
-    return app;
+  app.use(
+    pinoHttp({
+      level: config.nodeEnv === "test" ? "silent" : "info",
+      genReqId: (req, res) => {
+        const existing = req.headers["x-request-id"];
+        const id = typeof existing === "string" ? existing : randomUUID();
+        res.setHeader("X-Request-ID", id);
+        return id;
+      },
+      serializers: {
+        req: (req) => ({ id: req.id, method: req.method, url: req.url }),
+        res: (res) => ({ statusCode: res.statusCode }),
+      },
+    })
+  );
+
+  app.use("/api/health", healthRoutes);
+
+  app.use(notFound);
+  app.use(errorHandler);
+
+  return app;
 }
