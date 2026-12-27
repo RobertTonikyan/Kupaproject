@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { config } from "./config";
 
-export async function connectDB(uri:string = config.mongodUri) {
+export async function connectDB(uri:string = config.mongodbUri) {
     await mongoose.connect(uri);
     console.log("Connected to MongoDB");
 }

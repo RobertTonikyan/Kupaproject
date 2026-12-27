@@ -10,7 +10,7 @@ export default defineConfig({
             NODE_ENV: "test",
             MONGODB_URI: process.env.MONGODB_TEST_URI || "mongodb://127.0.0.1:27017/kupa_test",
             JWT_SECRET: "test-secret-test-secret-test-secret-123",
-            CORS_ORIGIN: "http;//localhost:3000",
+            CORS_ORIGIN: "http://localhost:3000",
         },
     },
 });
