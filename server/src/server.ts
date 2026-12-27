@@ -1,4 +1,5 @@
 import express from "express";
+import { config } from "./config";
 
 const app = express();
 const PORT = 4000;
@@ -7,6 +8,6 @@ app.get("/", (req, res) => {
     res.json({message: "Kupa server is running"});
 });
 
-app.listen(PORT, () => {
-    console.log(`Server listening on http://localhost:${PORT}`);
+app.listen(config.port, () => {
+    console.log(`Server listening on http://localhost:${config.port}`);
 })
