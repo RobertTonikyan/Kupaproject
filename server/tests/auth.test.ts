@@ -34,3 +34,42 @@ describe("POST /api/auth/register", () => {
     expect(res.body.error).toContain("password");
   });
 });
+
+describe("POST /api/auth/login", () => {
+  it("returns 401 for a wrong password", async () => {
+    await request(app).post("/api/auth/register").send(validUser);
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: validUser.email, password: "wrong-password" });
+
+    expect(res.status).toBe(401);
+  });
+
+  it("logs in with the right password", async () => {
+    await request(app).post("/api/auth/register").send(validUser);
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: validUser.email, password: validUser.password });
+
+    expect(res.status).toBe(200);
+    expect(res.headers["set-cookie"]).toBeDefined();
+  });
+});
+
+describe("GET /api/auth/me", () => {
+  it("returns 401 without a cookie", async () => {
+    const res = await request(app).get("/api/auth/me");
+
+    expect(res.status).toBe(401);
+  });
+
+  it("returns the user without passwordHash", async () => {
+    const agent = request.agent(app);
+    await agent.post("/api/auth/register").send(validUser);
+    const res = await agent.get("/api/auth/me");
+
+    expect(res.status).toBe(200);
+    expect(res.body.user.email).toBe(validUser.email);
+    expect(res.body.user.passwordHash).toBeUndefined();
+  });
+});
