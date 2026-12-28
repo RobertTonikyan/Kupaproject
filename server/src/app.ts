@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import cookieParser from "cookie-parser";
 import cors from "cors";
 import express from "express";
 import helmet from "helmet";
@@ -6,6 +7,7 @@ import { pinoHttp } from "pino-http";
 import { config } from "./config";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFound } from "./middleware/notFound";
+import authRoutes from "./routes/auth.routes";
 import healthRoutes from "./routes/health.routes";
 
 export function createApp() {
@@ -21,6 +23,7 @@ export function createApp() {
     })
   );
   app.use(express.json({ limit: "100kb" }));
+  app.use(cookieParser());
 
   app.use(
     pinoHttp({
@@ -39,6 +42,7 @@ export function createApp() {
   );
 
   app.use("/api/health", healthRoutes);
+  app.use("/api/auth", authRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
