@@ -73,3 +73,23 @@ describe("GET /api/auth/me", () => {
     expect(res.body.user.passwordHash).toBeUndefined();
   });
 });
+
+describe("login rate limit", () => {
+  it("returns 429 after 5 failed attempts for the same email", async () => {
+    const email = "limited@test.com";
+    await request(app)
+      .post("/api/auth/register")
+      .send({ fullName: "Limited User", email, password: "password123" });
+
+    for (let i = 0; i < 5; i++) {
+      await request(app).post("/api/auth/login").send({ email, password: "wrong-password" });
+    }
+
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email, password: "wrong-password" });
+
+    expect(res.status).toBe(429);
+    expect(res.headers["retry-after"]).toBeDefined();
+  });
+});
