@@ -8,8 +8,10 @@ import { config } from "./config";
 import { errorHandler } from "./middleware/errorHandler";
 import { notFound } from "./middleware/notFound";
 import authRoutes from "./routes/auth.routes";
+import expenseRoutes from "./routes/expense.routes";
 import healthRoutes from "./routes/health.routes";
 import householdRoutes from "./routes/household.routes";
+import householdExpenseRoutes from "./routes/householdExpense.routes";
 
 export function createApp() {
   const app = express();
@@ -44,7 +46,9 @@ export function createApp() {
 
   app.use("/api/health", healthRoutes);
   app.use("/api/auth", authRoutes);
+  app.use("/api/households/:id/expenses", householdExpenseRoutes);
   app.use("/api/households", householdRoutes);
+  app.use("/api/expenses", expenseRoutes);
 
   app.use(notFound);
   app.use(errorHandler);
