@@ -89,3 +89,37 @@ describe("expenses", () => {
     expect(res.status).toBe(404);
   });
 });
+
+describe("expense list", () => {
+  it("paginates and returns the right totals", async () => {
+    const { owner, household } = await createHouseholdWithMember();
+    for (let i = 1; i <= 12; i++) {
+      await owner.agent
+        .post(`/api/households/${household._id}/expenses`)
+        .send(expenseBody(owner.user.id, { title: `Expense ${i}` }));
+    }
+
+    const res = await owner.agent.get(`/api/households/${household._id}/expenses?limit=5&page=3`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.total).toBe(12);
+    expect(res.body.totalPages).toBe(3);
+    expect(res.body.items).toHaveLength(2);
+    expect(res.body.sumAgorot).toBe(120000);
+  });
+
+  it("searches by title", async () => {
+    const { owner, household } = await createHouseholdWithMember();
+    await owner.agent
+      .post(`/api/households/${household._id}/expenses`)
+      .send(expenseBody(owner.user.id, { title: "Electricity bill", category: "bills" }));
+    await owner.agent
+      .post(`/api/households/${household._id}/expenses`)
+      .send(expenseBody(owner.user.id, { title: "Pizza night", category: "fun" }));
+
+    const res = await owner.agent.get(`/api/households/${household._id}/expenses?q=pizza`);
+
+    expect(res.body.total).toBe(1);
+    expect(res.body.items[0].title).toBe("Pizza night");
+  });
+});

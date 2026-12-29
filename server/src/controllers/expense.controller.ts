@@ -2,8 +2,9 @@ import { Request, Response } from "express";
 import { Types } from "mongoose";
 import { Expense } from "../models/Expense";
 import { Membership } from "../models/Membership";
-import { ExpenseInput } from "../schemas/expense.schema";
+import { ExpenseInput, ExpenseListQuery } from "../schemas/expense.schema";
 import { AppError } from "../utils/AppError";
+import { buildExpenseFilter } from "../utils/expenseFilter";
 import { canManageExpense, splitEqually } from "../utils/money";
 
 async function getMemberIds(householdId: Types.ObjectId | string) {
@@ -42,6 +43,46 @@ async function loadExpenseForUser(expenseId: string, userId: string) {
   }
 
   return { expense, role: membership.role };
+}
+
+export async function listExpenses(req: Request, res: Response) {
+  const { page, limit, ...filters } = res.locals.query as ExpenseListQuery;
+  const filter = buildExpenseFilter(String(req.household!._id), filters);
+
+  const [items, total, sums] = await Promise.all([
+    Expense.find(filter)
+      .sort({ date: -1, createdAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .populate("paidBy", "fullName"),
+    Expense.countDocuments(filter),
+    Expense.aggregate<{ sum: number }>([
+      { $match: filter },
+      { $group: { _id: null, sum: { $sum: "$amountAgorot" } } },
+    ]),
+  ]);
+
+  res.json({
+    items,
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+    sumAgorot: sums[0]?.sum ?? 0,
+  });
+}
+
+export async function listExpenseLocations(req: Request, res: Response) {
+  const items = await Expense.find({
+    household: req.household!._id,
+    "location.lat": { $exists: true },
+    "location.lng": { $exists: true },
+  })
+    .select("title amountAgorot date location")
+    .sort({ date: -1 })
+    .limit(200);
+
+  res.json({ items });
 }
 
 export async function createExpense(req: Request, res: Response) {
