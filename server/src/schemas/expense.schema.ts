@@ -52,3 +52,17 @@ export const expenseSchema = z
   });
 
 export type ExpenseInput = z.infer<typeof expenseSchema>;
+
+const emptyToUndefined = (value: unknown) => (value === "" ? undefined : value);
+
+export const expenseListQuerySchema = z.object({
+  q: z.string().trim().max(100).optional(),
+  category: z.preprocess(emptyToUndefined, z.enum(EXPENSE_CATEGORIES).optional()),
+  paidBy: z.preprocess(emptyToUndefined, objectId.optional()),
+  from: z.preprocess(emptyToUndefined, z.iso.date().optional()),
+  to: z.preprocess(emptyToUndefined, z.iso.date().optional()),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(50).default(10),
+});
+
+export type ExpenseListQuery = z.infer<typeof expenseListQuerySchema>;
